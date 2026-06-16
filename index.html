@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MeuVoo">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0a0e1a">
+<title>MeuVoo ✈</title>
+<style>
+:root{--sky-deep:#0a0e1a;--sky-mid:#0f1729;--sky-panel:#141d35;--sky-card:#1a2545;--sky-border:#243058;--aurora-blue:#3b82f6;--aurora-cyan:#06b6d4;--accent-gold:#f59e0b;--accent-rose:#f43f5e;--accent-mint:#10d9a0;--text-bright:#f0f4ff;--text-mid:#8ba3cc;--text-dim:#4a6080;--safe-top:env(safe-area-inset-top,0px);--safe-bot:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--sky-deep);color:var(--text-bright);font-family:-apple-system,'SF Pro Display','Helvetica Neue',sans-serif}
+#app{display:flex;flex-direction:column;height:100vh;height:100dvh}
+#hdr{background:var(--sky-panel);border-bottom:1px solid var(--sky-border);padding:calc(var(--safe-top) + 12px) 14px 12px;flex-shrink:0}
+#content{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:12px 12px calc(var(--safe-bot) + 70px)}
+#nav{position:fixed;bottom:0;left:0;right:0;background:var(--sky-panel);border-top:1px solid var(--sky-border);display:flex;padding-bottom:var(--safe-bot);z-index:100;flex-shrink:0}
+.hdr-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.hdr-logo{display:flex;align-items:center;gap:10px}
+.hdr-icon{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--aurora-blue),var(--aurora-cyan));display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.hdr-title{font-size:17px;font-weight:700}
+.hdr-sub{font-size:10px;color:var(--text-dim)}
+.hdr-email{font-size:10px;color:var(--aurora-cyan);background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.25);border-radius:999px;padding:4px 10px;max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.stats{display:flex;gap:8px}
+.stat{flex:1;background:var(--sky-mid);border:1px solid var(--sky-border);border-radius:10px;padding:8px;text-align:center}
+.stat-n{font-size:20px;font-weight:700}
+.stat-l{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;background:transparent;border:none;padding:9px 0;font-size:9px;color:var(--text-dim);cursor:pointer}
+.nav-btn span{font-size:19px}
+.nav-btn.active{color:var(--aurora-cyan)}
+button{cursor:pointer;font-family:inherit}
+.btn{border:1px solid var(--sky-border);border-radius:8px;background:var(--sky-mid);color:var(--text-bright);padding:8px 14px;font-size:13px}
+.btn:active{opacity:.6}
+.btn-p{background:linear-gradient(135deg,var(--aurora-blue),var(--aurora-cyan));border:none;color:#fff;font-weight:600}
+.btn-d{color:var(--accent-rose);background:rgba(244,63,94,.1);border-color:rgba(244,63,94,.2)}
+.btn-i{color:var(--aurora-cyan);background:rgba(6,182,212,.1);border-color:rgba(6,182,212,.2)}
+.btn-sm{padding:6px 11px;font-size:12px}
+.btn-block{width:100%;padding:11px}
+input,select{width:100%;padding:10px 12px;background:var(--sky-mid);border:1px solid var(--sky-border);border-radius:8px;color:var(--text-bright);font-size:15px;font-family:inherit;outline:none;-webkit-appearance:none}
+input:focus{border-color:var(--aurora-blue)}
+input[type=datetime-local]{font-size:13px}
+input[type=datetime-local]::-webkit-calendar-picker-indicator{filter:invert(.6)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--aurora-cyan);flex-shrink:0}
+.lbl{display:block;font-size:10px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.fr{margin-bottom:11px}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.fgc{display:grid;grid-template-columns:76px 1fr;gap:9px}
+.card{background:var(--sky-card);border:1px solid var(--sky-border);border-radius:14px;padding:14px;margin-bottom:12px}
+.ct{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--aurora-cyan);margin-bottom:11px}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-m{font-size:14px;font-weight:600}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}
+.cd{text-align:center;font-size:9px;color:var(--text-dim);padding:3px 0;font-weight:600;text-transform:uppercase}
+.dy{aspect-ratio:1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:7px;font-size:12px;color:var(--text-dim);min-height:32px;gap:1px}
+.dy.has{background:rgba(59,130,246,.18);color:var(--aurora-cyan);font-weight:700;border:1px solid rgba(6,182,212,.3);cursor:pointer}
+.dy.tod{background:var(--sky-panel);border:1px solid var(--sky-border);color:var(--text-bright)}
+.dy.sel{border:1.5px solid var(--aurora-cyan);background:rgba(6,182,212,.2)}
+.dy.oth{opacity:.25}
+.dd{background:rgba(59,130,246,.08);border:1px solid rgba(6,182,212,.2);border-radius:9px;padding:11px;margin-top:10px}
+.dd-t{font-size:10px;color:var(--aurora-cyan);font-weight:600;text-transform:uppercase;letter-spacing:.07em;margin-bottom:8px}
+.fc{background:var(--sky-mid);border:1px solid var(--sky-border);border-left:3px solid var(--aurora-blue);border-radius:11px;padding:13px;margin-bottom:10px}
+.fc.past{opacity:.5;border-left-color:var(--sky-border)}
+.fc-badge{font-size:10px;color:var(--text-dim);font-family:monospace;margin-bottom:5px}
+.fc-route{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.fc-code{font-size:19px;font-weight:700;color:var(--aurora-cyan);font-family:monospace}
+.fc-city{font-size:10px;color:var(--text-dim)}
+.fc-arrow{flex:1;text-align:center;color:var(--text-dim);font-size:11px}
+.fc-meta{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ml{font-size:9px;color:var(--text-dim);text-transform:uppercase;letter-spacing:.05em;margin-bottom:2px}
+.mv{font-size:11px;color:var(--text-bright)}
+.mv.g{color:var(--accent-gold)}
+.fc-actions{display:flex;gap:7px;margin-top:10px;padding-top:9px;border-top:1px solid var(--sky-border);flex-wrap:wrap}
+.tl-i{display:flex;gap:11px;margin-bottom:12px}
+.tl-lw{display:flex;flex-direction:column;align-items:center}
+.tl-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:4px}
+.tl-line{width:1px;flex:1;background:var(--sky-border);margin-top:3px}
+.tl-time{font-size:10px;color:var(--text-dim);font-family:monospace;margin-bottom:1px}
+.tl-title{font-size:12px;font-weight:600;color:var(--text-bright)}
+.tl-sub{font-size:11px;color:var(--text-mid)}
+.alc{background:var(--sky-mid);border:1px solid var(--sky-border);border-radius:9px;padding:12px;margin-bottom:9px}
+.ck-item{display:flex;align-items:center;gap:9px;padding:8px 0;border-bottom:1px solid var(--sky-border)}
+.ck-lbl{flex:1;font-size:13px}
+.ck-lbl.done{text-decoration:line-through;color:var(--text-dim)}
+.sep{font-size:10px;color:var(--aurora-blue);font-weight:600;text-transform:uppercase;letter-spacing:.08em;margin:12px 0 7px;display:flex;align-items:center;gap:6px}
+.empty{text-align:center;padding:36px 0;color:var(--text-dim)}
+.empty-i{font-size:34px;margin-bottom:9px;opacity:.5}
+#tw{position:fixed;bottom:calc(var(--safe-bot) + 70px);left:12px;right:12px;z-index:999;pointer-events:none;display:flex;flex-direction:column;gap:6px}
+.toast{background:var(--sky-card);border:1px solid var(--sky-border);border-radius:11px;padding:11px 13px;animation:tIn .3s ease}
+.toast strong{display:block;font-size:13px;color:var(--text-bright);margin-bottom:1px}
+.toast span{font-size:11px;color:var(--text-mid)}
+@keyframes tIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="hdr">
+    <div class="hdr-row">
+      <div class="hdr-logo">
+        <div class="hdr-icon">✈</div>
+        <div><div class="hdr-title">MeuVoo</div><div class="hdr-sub">Seus voos agendados</div></div>
+      </div>
+      <div class="hdr-email" id="he"></div>
+    </div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div id="content"></div>
+  <div id="nav">
+    <button class="nav-btn active" id="nb-cal" onclick="go('cal')"><span>📅</span>Calendário</button>
+    <button class="nav-btn" id="nb-voos" onclick="go('voos')"><span>✈</span>Voos</button>
+    <button class="nav-btn" id="nb-add" onclick="go('add')"><span>➕</span>Adicionar</button>
+    <button class="nav-btn" id="nb-alertas" onclick="go('alertas')"><span>🔔</span>Alertas</button>
+  </div>
+</div>
+<div id="tw"></div>
+<script>
+const EMAIL='asoaresalves@gmail.com';
+const MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DS=['D','S','T','Q','Q','S','S'];
+let tab='cal',cAno=new Date().getFullYear(),cMes=new Date().getMonth(),dSel=null,editId=null;
+function ld(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}}
+function sv(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+let voos=ld('mv5_v',[]),ck=ld('mv5_ck',['Passaporte/RG','Passagem no celular','Malas prontas','Check-in feito','Cartão de embarque','Carregadores','Medicamentos']),chk=ld('mv5_chk',{});
+function persist(){sv('mv5_v',voos);sv('mv5_ck',ck);sv('mv5_chk',chk)}
+function fDT(s){if(!s)return'—';return new Date(s).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function fT(s){if(!s)return'—';return new Date(s).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}
+function fDl(s){if(!s)return'—';return new Date(s).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}
+function aptT(d){return new Date(new Date(d).getTime()-3600000)}
+function dur(a,b){const m=Math.round((new Date(b)-new Date(a))/60000);return Math.floor(m/60)+'h '+(m%60)+'min'}
+function ge(id){return document.getElementById(id)}
+function gv(id){return(ge('f-'+id)||{}).value||''}
+function toast(tp,ti,msg){
+  const w=ge('tw'),el=document.createElement('div');
+  el.className='toast';
+  el.style.borderLeft='3px solid '+(tp==='ok'?'var(--accent-mint)':tp==='err'?'var(--accent-rose)':'var(--aurora-cyan)');
+  el.innerHTML=`<strong>${ti}</strong><span>${msg}</span>`;
+  w.appendChild(el);
+  setTimeout(()=>{el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),400)},3200);
+}
+function envEmail(v){
+  const apt=aptT(v.departure);
+  const sub=`✈ Check-in amanhã: ${v.fromCode}→${v.toCode}${v.number?' ('+v.number+')':''}`;
+  const body=`Olá!\n\nSeu voo é amanhã — faça o check-in online hoje!\n\n✈ VOO: ${v.number||'—'} — ${v.airline||''}\n🛫 PARTIDA: ${v.fromCity} (${v.fromCode}) — ${fDT(v.departure)}\n🛬 CHEGADA: ${v.toCity} (${v.toCode}) — ${fDT(v.arrival)}\n🏃 CHEGAR AO AEROPORTO: ${fDT(apt.toISOString())}\n${v.notes?'📝 NOTAS: '+v.notes+'\n':''}\nBoa viagem! ✈\n— MeuVoo`;
+  window.open(`mailto:${EMAIL}?subject=${encodeURIComponent(sub)}&body=${encodeURIComponent(body)}`,'_blank');
+}
+function go(t){tab=t;dSel=null;document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));ge('nb-'+t).classList.add('active');render()}
+function rHdr(){
+  ge('he').textContent='📧 '+EMAIL;
+  const now=new Date(),p30=voos.filter(v=>{const d=new Date(v.departure);return d>=now&&d<=new Date(now.getTime()+30*24*3600000)}),dest=new Set(voos.map(v=>v.toCode).filter(Boolean));
+  ge('stats').innerHTML=`<div class="stat"><div class="stat-n" style="background:linear-gradient(135deg,var(--aurora-blue),var(--aurora-cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent">${voos.length}</div><div class="stat-l">Voos</div></div><div class="stat"><div class="stat-n" style="color:var(--accent-mint)">${p30.length}</div><div class="stat-l">30 dias</div></div><div class="stat"><div class="stat-n" style="color:var(--accent-gold)">${dest.size}</div><div class="stat-l">Destinos</div></div>`;
+}
+function render(){rHdr();const c=ge('content');if(tab==='cal')c.innerHTML=rCal();else if(tab==='voos')c.innerHTML=rVoos();else if(tab==='add')c.innerHTML=rAdd();else c.innerHTML=rAl()}
+
+function rCal(){
+  const fd=new Set();voos.forEach(v=>{if(v.departure)fd.add(v.departure.slice(0,10));if(v.arrival)fd.add(v.arrival.slice(0,10))});
+  const hj=new Date().toISOString().slice(0,10),p1=new Date(cAno,cMes,1).getDay(),tot=new Date(cAno,cMes+1,0).getDate(),pTot=new Date(cAno,cMes,0).getDate();
+  let cs=DS.map(d=>`<div class="cd">${d}</div>`).join('');
+  for(let i=p1-1;i>=0;i--)cs+=`<div class="dy oth">${pTot-i}</div>`;
+  for(let d=1;d<=tot;d++){
+    const ds=`${cAno}-${String(cMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const hf=fd.has(ds),iH=ds===hj,iS=ds===dSel;
+    let cl='dy';if(hf)cl+=' has';if(iH)cl+=' tod';if(iS)cl+=' sel';
+    cs+=`<div class="${cl}" ${hf?`onclick="selD('${ds}')"`:''}>${d}${hf?'<div style="font-size:7px">✈</div>':''}</div>`;
+  }
+  const r=(7-(p1+tot)%7)%7;for(let i=1;i<=r;i++)cs+=`<div class="dy oth">${i}</div>`;
+  let det='';
+  if(dSel){const dv=voos.filter(v=>v.departure?.slice(0,10)===dSel||v.arrival?.slice(0,10)===dSel);if(dv.length){det=`<div class="dd"><div class="dd-t">📅 ${fDl(dSel+'T12:00:00')}</div>${dv.map(v=>`<div style="margin-bottom:8px"><div style="display:flex;align-items:center;gap:8px;margin-bottom:3px"><span style="font-size:16px;font-weight:700;color:var(--aurora-cyan);font-family:monospace">${v.fromCode}</span><span style="color:var(--text-dim)">✈</span><span style="font-size:16px;font-weight:700;color:var(--aurora-cyan);font-family:monospace">${v.toCode}</span>${v.airline?`<span style="font-size:10px;color:var(--text-dim)">${v.airline}</span>`:''}</div><div style="font-size:11px;color:var(--text-mid)">🛫 ${fT(v.departure)} · 🛬 ${fT(v.arrival)} · 🏃 <span style="color:var(--accent-gold);font-weight:600">${fT(aptT(v.departure).toISOString())}</span></div></div>`).join('')}</div>`;}}
+  const now=new Date(),prox=voos.filter(v=>{const d=new Date(v.departure);return d>=now&&d<=new Date(now.getTime()+30*24*3600000)}).sort((a,b)=>new Date(a.departure)-new Date(b.departure)).slice(0,4);
+  let tl='';
+  if(prox.length){const its=[];prox.forEach(v=>{its.push({ts:aptT(v.departure),c:'var(--accent-gold)',t:`🏃 Aeroporto ${v.fromCode}`,s:`Voo ${v.fromCode}→${v.toCode}`,tm:fDT(aptT(v.departure).toISOString())});its.push({ts:new Date(v.departure),c:'var(--aurora-cyan)',t:`🛫 ${v.fromCode} → ${v.toCode}`,s:`${v.airline||''} ${v.number||''}`,tm:fDT(v.departure)});its.push({ts:new Date(v.arrival),c:'var(--accent-mint)',t:`🛬 Chegada ${v.toCity}`,s:`Aeroporto ${v.toCode}`,tm:fDT(v.arrival)});});its.sort((a,b)=>a.ts-b.ts);tl=its.map((it,i)=>`<div class="tl-i"><div class="tl-lw"><div class="tl-dot" style="background:${it.c}"></div>${i<its.length-1?'<div class="tl-line"></div>':''}</div><div style="flex:1;padding-bottom:3px"><div class="tl-time">${it.tm}</div><div class="tl-title">${it.t}</div><div class="tl-sub">${it.s}</div></div></div>`).join('');}
+  else tl=`<div class="empty"><div class="empty-i">🛫</div><p>Nenhum voo nos próximos 30 dias.</p></div>`;
+  return`<div class="card"><div class="ct">📅 Calendário</div><div class="cal-nav"><button class="btn btn-sm" onclick="mM(-1)">‹</button><span class="cal-m">${MESES[cMes]} ${cAno}</span><button class="btn btn-sm" onclick="mM(1)">›</button></div><div class="cal-grid">${cs}</div>${det}</div><div class="card"><div class="ct">⏱ Próximos eventos</div>${tl}</div>`;
+}
+
+function rVoos(){
+  const now=new Date(),s=[...voos].sort((a,b)=>new Date(a.departure)-new Date(b.departure));
+  if(!s.length)return`<div class="card"><div class="empty"><div class="empty-i">🗺</div><p>Sem voos cadastrados.</p><br><button class="btn btn-p" onclick="go('add')" style="margin-top:12px">+ Adicionar voo</button></div></div>`;
+  return s.map(v=>{const past=new Date(v.arrival)<now,apt=aptT(v.departure);return`<div class="fc ${past?'past':''}">
+${(v.number||v.airline)?`<div class="fc-badge">${v.number||''}${v.number&&v.airline?' · ':''}${v.airline||''}${past?' · ✓ Concluído':''}</div>`:''}
+<div class="fc-route"><div><div class="fc-code">${v.fromCode}</div><div class="fc-city">${v.fromCity||''}</div></div><div class="fc-arrow">── ✈ ──</div><div style="text-align:right"><div class="fc-code">${v.toCode}</div><div class="fc-city">${v.toCity||''}</div></div></div>
+<div class="fc-meta"><div><div class="ml">🛫 Partida</div><div class="mv">${fDT(v.departure)}</div></div><div><div class="ml">🛬 Chegada</div><div class="mv">${fDT(v.arrival)}</div></div><div><div class="ml">⏱ Duração</div><div class="mv">${dur(v.departure,v.arrival)}</div></div><div><div class="ml">🏃 Aeroporto</div><div class="mv g">${fDT(apt.toISOString())}</div></div>${v.notes?`<div style="grid-column:1/-1"><div class="ml">📝 Notas</div><div class="mv">${v.notes}</div></div>`:''}</div>
+<div class="fc-actions"><button class="btn btn-sm" onclick="aEd('${v.id}')">✏️ Editar</button><button class="btn btn-sm btn-d" onclick="delV('${v.id}')">🗑 Remover</button><button class="btn btn-sm btn-i" onclick="emV('${v.id}')">📧 Check-in</button></div>
+</div>`}).join('');
+}
+
+function rAdd(){
+  const v=editId?voos.find(x=>x.id===editId):null,val=f=>v?v[f]||'':'';
+  return`<div class="card"><div class="ct">${editId?'✏️ Editar voo':'➕ Novo voo'}</div>
+<div class="fg2 fr"><div><label class="lbl">Nº do voo</label><input id="f-number" value="${val('number')}" placeholder="LA3047"></div><div><label class="lbl">Companhia</label><input id="f-airline" value="${val('airline')}" placeholder="LATAM"></div></div>
+<div class="sep">🛫 Origem</div>
+<div class="fgc fr"><div><label class="lbl">Código</label><input id="f-fromCode" value="${val('fromCode')}" placeholder="GIG" maxlength="4" style="text-transform:uppercase"></div><div><label class="lbl">Cidade</label><input id="f-fromCity" value="${val('fromCity')}" placeholder="Rio de Janeiro"></div></div>
+<div class="fr"><label class="lbl">Data e hora de partida</label><input type="datetime-local" id="f-departure" value="${val('departure')}"></div>
+<div class="sep">🛬 Destino</div>
+<div class="fgc fr"><div><label class="lbl">Código</label><input id="f-toCode" value="${val('toCode')}" placeholder="GRU" maxlength="4" style="text-transform:uppercase"></div><div><label class="lbl">Cidade</label><input id="f-toCity" value="${val('toCity')}" placeholder="São Paulo"></div></div>
+<div class="fr"><label class="lbl">Data e hora de chegada</label><input type="datetime-local" id="f-arrival" value="${val('arrival')}"></div>
+<div class="fr"><label class="lbl">Notas (opcional)</label><input id="f-notes" value="${val('notes')}" placeholder="Assento 14A, bagagem despachada…"></div>
+<div style="display:flex;gap:9px;margin-top:4px"><button class="btn btn-p btn-block" onclick="salvar()">💾 Salvar voo</button>${editId?`<button class="btn btn-sm" onclick="canEd()" style="flex-shrink:0">✕</button>`:''}</div>
+</div>
+<div class="card"><div class="ct">📧 Lembrete automático</div><p style="font-size:12px;color:var(--text-mid);margin-bottom:9px">E-mail enviado no dia anterior a cada voo para lembrar do check-in.</p><div style="font-size:12px;color:var(--accent-mint);background:rgba(16,217,160,.08);border:1px solid rgba(16,217,160,.2);border-radius:8px;padding:8px 12px">✅ ${EMAIL}</div></div>`;
+}
+
+function rAl(){
+  const now=new Date(),fut=voos.filter(v=>new Date(v.departure)>now).sort((a,b)=>new Date(a.departure)-new Date(b.departure));
+  const aHtml=fut.length?fut.map(v=>{const dep=new Date(v.departure),ant=new Date(dep);ant.setDate(dep.getDate()-1);const dias=Math.ceil((dep-now)/(1000*60*60*24));return`<div class="alc"><div style="font-size:10px;color:var(--text-dim);margin-bottom:5px">⏰ Em ${dias} dia${dias!==1?'s':''}</div><div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="font-size:17px;font-weight:700;color:var(--aurora-cyan);font-family:monospace">${v.fromCode}</span><span style="color:var(--text-dim)">✈</span><span style="font-size:17px;font-weight:700;color:var(--aurora-cyan);font-family:monospace">${v.toCode}</span></div><div style="font-size:11px;display:flex;flex-direction:column;gap:3px;margin-bottom:9px"><div><span style="color:var(--text-dim)">📧 Lembrete: </span><span style="color:var(--accent-mint);font-weight:600">${fDl(ant.toISOString())}</span></div><div><span style="color:var(--text-dim)">🏃 Aeroporto: </span><span style="color:var(--accent-gold);font-weight:600">${fDT(aptT(v.departure).toISOString())}</span></div></div><button class="btn btn-i btn-block btn-sm" onclick="emV('${v.id}')">📨 Enviar lembrete agora</button></div>`}).join(''):`<div class="empty"><div class="empty-i">🔕</div><p>Nenhum alerta ativo.</p></div>`;
+  const ckHtml=ck.map((it,i)=>`<div class="ck-item"><input type="checkbox" ${chk[i]?'checked':''} onchange="tCk(${i})"><span class="ck-lbl ${chk[i]?'done':''}">${it}</span><button class="btn btn-sm btn-d" onclick="rCk(${i})" style="padding:3px 9px">✕</button></div>`).join('');
+  return`<div class="card"><div class="ct">🔔 Alertas de check-in</div>${aHtml}</div><div class="card"><div class="ct">📋 Checklist de viagem</div>${ckHtml}<div style="display:flex;gap:8px;margin-top:11px"><input id="ck-inp" placeholder="Novo item…" onkeydown="if(event.key==='Enter')aCk()"><button class="btn btn-sm" onclick="aCk()" style="flex-shrink:0;padding:0 14px">+</button></div></div>`;
+}
+
+window.mM=function(d){cMes+=d;if(cMes>11){cMes=0;cAno++}if(cMes<0){cMes=11;cAno--}dSel=null;render()}
+window.selD=function(ds){dSel=dSel===ds?null:ds;render()}
+window.aEd=function(id){editId=id;go('add')}
+window.canEd=function(){editId=null;render()}
+window.delV=function(id){if(!confirm('Remover este voo?'))return;voos=voos.filter(v=>v.id!==id);persist();toast('info','Voo removido','Excluído com sucesso.');render()}
+window.emV=function(id){const v=voos.find(x=>x.id===id);if(v){envEmail(v);toast('ok','E-mail aberto!','Verifique seu app de e-mail.')}}
+window.salvar=function(){
+  const fC=gv('fromCode').toUpperCase(),tC=gv('toCode').toUpperCase(),dep=gv('departure'),arr=gv('arrival');
+  if(!fC||!tC||!dep||!arr){toast('err','Campos obrigatórios','Preencha origem, destino e horários.');return}
+  if(new Date(arr)<=new Date(dep)){toast('err','Horário inválido','Chegada deve ser após a partida.');return}
+  const v={id:editId||Date.now().toString(),number:gv('number').toUpperCase(),airline:gv('airline'),fromCode:fC,fromCity:gv('fromCity'),departure:dep,toCode:tC,toCity:gv('toCity'),arrival:arr,notes:gv('notes')};
+  voos=editId?voos.map(x=>x.id===editId?v:x):[...voos,v];
+  persist();toast('ok',editId?'Voo atualizado!':'Voo adicionado!',`${fC} → ${tC} salvo.`);editId=null;go('voos');
+}
+window.tCk=function(i){chk[i]=!chk[i];persist();render()}
+window.rCk=function(i){ck.splice(i,1);persist();render()}
+window.aCk=function(){const el=ge('ck-inp');if(!el||!el.value.trim())return;ck.push(el.value.trim());persist();render()}
+
+// Auto lembrete ao abrir
+(function(){
+  const hj=new Date().toISOString().slice(0,10),sk='mv5s_'+hj,env=ld(sk,[]);
+  voos.forEach(v=>{if(env.includes(v.id))return;const dep=new Date(v.departure),ant=new Date(dep);ant.setDate(dep.getDate()-1);if(ant.toISOString().slice(0,10)===hj){toast('info','⏰ Hora do check-in!',`Voo ${v.fromCode}→${v.toCode} é amanhã!`);env.push(v.id);sv(sk,env);setTimeout(()=>envEmail(v),1500);}});
+})();
+
+go('cal');
+</script>
+</body>
+</html>
