@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>✈ MeuVoo — Planejador de Voos</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap');
+
+  :root {
+    --sky-deep:    #0a0e1a;
+    --sky-mid:     #0f1729;
+    --sky-panel:   #141d35;
+    --sky-card:    #1a2545;
+    --sky-border:  #243058;
+    --aurora-blue: #3b82f6;
+    --aurora-cyan: #06b6d4;
+    --aurora-teal: #14b8a6;
+    --accent-gold: #f59e0b;
+    --accent-rose: #f43f5e;
+    --accent-mint: #10d9a0;
+    --text-bright: #f0f4ff;
+    --text-mid:    #8ba3cc;
+    --text-dim:    #4a6080;
+    --radius-sm:   8px;
+    --radius-md:   14px;
+    --radius-lg:   22px;
+    --shadow-glow: 0 0 24px rgba(59,130,246,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Space Grotesk', sans-serif;
+    background: var(--sky-deep);
+    color: var(--text-bright);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── Stars background ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 10% 20%, rgba(255,255,255,0.6) 0%, transparent 100%),
+      radial-gradient(1px 1px at 30% 60%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 55% 10%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 70% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 85% 35%, rgba(255,255,255,0.5) 0%, transparent 100%),
+      radial-gradient(1px 1px at 92% 65%, rgba(255,255,255,0.4) 0%, transparent 100%),
+      radial-gradient(1px 1px at 20% 85%, rgba(255,255,255,0.3) 0%, transparent 100%),
+      radial-gradient(1px 1px at 45% 45%, rgba(255,255,255,0.4) 0%, transparent 100%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .app { position: relative; z-index: 1; max-width: 960px; margin: 0 auto; padding: 16px; }
+
+  /* ── Header ── */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 20px 24px;
+    background: linear-gradient(135deg, var(--sky-panel) 0%, #1c2a50 100%);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 20px;
+    box-shadow: var(--shadow-glow);
+  }
+  .header-left { display: flex; align-items: center; gap: 14px; }
+  .logo-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--aurora-blue), var(--aurora-cyan));
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+    box-shadow: 0 4px 16px rgba(59,130,246,0.4);
+  }
+  .logo-text h1 { font-size: 1.4rem; font-weight: 700; letter-spacing: -0.02em; }
+  .logo-text p { font-size: 0.75rem; color: var(--text-mid); margin-top: 1px; }
+  .header-badge {
+    background: linear-gradient(135deg, rgba(59,130,246,0.2), rgba(6,182,212,0.2));
+    border: 1px solid rgba(59,130,246,0.3);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.72rem;
+    color: var(--aurora-cyan);
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.05em;
+  }
+
+  /* ── Tabs ── */
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: var(--sky-panel);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-md);
+    padding: 6px;
+    margin-bottom: 20px;
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 10px 12px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--text-mid);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.82rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .tab-btn:hover { color: var(--text-bright); background: rgba(255,255,255,0.05); }
+  .tab-btn.active {
+    background: linear-gradient(135deg, var(--aurora-blue), var(--aurora-cyan));
+    color: white;
+    box-shadow: 0 2px 12px rgba(59,130,246,0.4);
+  }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--sky-card);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-lg);
+    padding: 22px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .card-title {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--aurora-cyan);
+    margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── Form ── */
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1 / -1; }
+  label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+  input, select, textarea {
+    background: var(--sky-mid);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-sm);
+    padding: 11px 14px;
+    color: var(--text-bright);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input:focus, select:focus, textarea:focus {
+    border-color: var(--aurora-blue);
+    box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+  }
+  input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.7); }
+  select option { background: var(--sky-panel); }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 22px;
+    border: none; border-radius: var(--radius-sm);
+    font-family: 'Space Grotesk', sans-serif;
+    font-size: 0.88rem; font-weight: 600;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--aurora-blue), var(--aurora-cyan));
+    color: white;
+    box-shadow: 0 4px 16px rgba(59,130,246,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(59,130,246,0.45); }
+  .btn-danger { background: rgba(244,63,94,0.15); color: var(--accent-rose); border: 1px solid rgba(244,63,94,0.3); }
+  .btn-danger:hover { background: rgba(244,63,94,0.25); }
+  .btn-ghost { background: rgba(255,255,255,0.06); color: var(--text-mid); }
+  .btn-ghost:hover { background: rgba(255,255,255,0.1); color: var(--text-bright); }
+  .btn-sm { padding: 7px 14px; font-size: 0.78rem; }
+
+  /* ── Calendar ── */
+  .cal-nav {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .cal-month {
+    font-size: 1.1rem; font-weight: 700;
+    background: linear-gradient(90deg, var(--aurora-blue), var(--aurora-cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .cal-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 4px;
+  }
+  .cal-day-name {
+    text-align: center;
+    font-size: 0.68rem;
+    font-weight: 600;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 6px 0;
+  }
+  .cal-day {
+    aspect-ratio: 1;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 500;
+    color: var(--text-mid);
+    cursor: pointer;
+    position: relative;
+    transition: all 0.15s;
+    min-height: 38px;
+  }
+  .cal-day:hover:not(.empty):not(.other-month) {
+    background: rgba(59,130,246,0.1);
+    color: var(--text-bright);
+  }
+  .cal-day.today {
+    background: rgba(59,130,246,0.12);
+    color: var(--aurora-blue);
+    font-weight: 700;
+    border: 1px solid rgba(59,130,246,0.3);
+  }
+  .cal-day.has-flight {
+    background: linear-gradient(135deg, rgba(59,130,246,0.25), rgba(6,182,212,0.25));
+    color: var(--text-bright);
+    font-weight: 700;
+    border: 1px solid rgba(6,182,212,0.4);
+    box-shadow: 0 0 10px rgba(6,182,212,0.2);
+  }
+  .cal-day.has-flight::after {
+    content: '✈';
+    position: absolute;
+    bottom: 3px;
+    font-size: 0.55rem;
+    color: var(--aurora-cyan);
+  }
+  .cal-day.other-month { opacity: 0.25; }
+  .cal-day.empty { cursor: default; }
+
+  /* ── Flight cards ── */
+  .flight-card {
+    background: var(--sky-mid);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-md);
+    padding: 16px 18px;
+    margin-bottom: 10px;
+    position: relative;
+    overflow: hidden;
+    transition: all 0.2s;
+  }
+  .flight-card:hover { border-color: var(--aurora-blue); transform: translateY(-1px); }
+  .flight-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: linear-gradient(to bottom, var(--aurora-blue), var(--aurora-cyan));
+  }
+  .flight-route {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 10px;
+  }
+  .airport-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 1.4rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--aurora-blue), var(--aurora-cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .route-line {
+    flex: 1;
+    display: flex; align-items: center; gap: 6px;
+    color: var(--text-dim);
+  }
+  .route-dash { flex: 1; border-top: 1px dashed var(--sky-border); }
+  .flight-meta {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    font-size: 0.75rem;
+  }
+  .meta-item { display: flex; flex-direction: column; gap: 2px; }
+  .meta-label { color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.65rem; }
+  .meta-value { color: var(--text-bright); font-weight: 500; }
+  .meta-value.alert { color: var(--accent-gold); }
+  .meta-value.green { color: var(--accent-mint); }
+  .flight-actions {
+    display: flex; gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--sky-border);
+  }
+  .flight-number-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+  }
+
+  /* ── Toast ── */
+  .toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 9999; display: flex; flex-direction: column; gap: 8px; }
+  .toast {
+    background: var(--sky-card);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    min-width: 280px;
+    max-width: 340px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.4);
+    display: flex; align-items: flex-start; gap: 10px;
+    animation: slideIn 0.3s ease;
+  }
+  .toast.success { border-left: 3px solid var(--accent-mint); }
+  .toast.error { border-left: 3px solid var(--accent-rose); }
+  .toast.info { border-left: 3px solid var(--aurora-blue); }
+  .toast-icon { font-size: 1.1rem; flex-shrink: 0; }
+  .toast-text { font-size: 0.82rem; color: var(--text-mid); flex: 1; }
+  .toast-text strong { color: var(--text-bright); display: block; margin-bottom: 2px; }
+  @keyframes slideIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+
+  /* ── Empty state ── */
+  .empty-state {
+    text-align: center;
+    padding: 48px 24px;
+    color: var(--text-dim);
+  }
+  .empty-icon { font-size: 3rem; margin-bottom: 12px; opacity: 0.5; }
+  .empty-state p { font-size: 0.9rem; }
+
+  /* ── Stats bar ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .stat-card {
+    background: var(--sky-card);
+    border: 1px solid var(--sky-border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    text-align: center;
+  }
+  .stat-number {
+    font-size: 1.6rem; font-weight: 700;
+    background: linear-gradient(135deg, var(--aurora-blue), var(--aurora-cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .stat-label { font-size: 0.68rem; color: var(--text-dim); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 2px; }
+
+  /* ── Timeline ── */
+  .timeline { position: relative; }
+  .timeline-item {
+    display: flex; gap: 14px;
+    padding-bottom: 20px;
+    position: relative;
+  }
+  .timeline-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--aurora-blue);
+    flex-shrink: 0;
+    margin-top: 5px;
+    position: relative;
+    z-index: 1;
+    box-shadow: 0 0 8px rgba(59,130,246,0.6);
+  }
+  .timeline-dot.departure { background: var(--aurora-cyan); box-shadow: 0 0 8px rgba(6,182,212,0.6); }
+  .timeline-dot.arrival { background: var(--accent-mint); box-shadow: 0 0 8px rgba(16,217,160,0.6); }
+  .timeline-dot.airport { background: var(--accent-gold); box-shadow: 0 0 8px rgba(245,158,11,0.6); }
+  .timeline-line {
+    position: absolute; left: 4px; top: 14px; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--aurora-blue), transparent);
+    opacity: 0.3;
+  }
+  .timeline-content { flex: 1; }
+  .timeline-time { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--aurora-cyan); margin-bottom: 2px; }
+  .timeline-title { font-size: 0.88rem; font-weight: 600; }
+  .timeline-sub { font-size: 0.75rem; color: var(--text-mid); margin-top: 2px; }
+
+  /* ── Selector day popup ── */
+  .day-detail {
+    background: var(--sky-panel);
+    border: 1px solid var(--aurora-blue);
+    border-radius: var(--radius-md);
+    padding: 16px;
+    margin-top: 16px;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: translateY(0); } }
+  .day-detail-title { font-size: 0.78rem; font-weight: 700; color: var(--aurora-cyan); margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* ── Email config ── */
+  .email-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(16,217,160,0.1);
+    border: 1px solid rgba(16,217,160,0.3);
+    border-radius: 999px;
+    padding: 6px 14px;
+    font-size: 0.78rem;
+    color: var(--accent-mint);
+    margin-top: 8px;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 600px) {
+    .form-grid { grid-template-columns: 1fr; }
+    .form-group.full { grid-column: 1; }
+    header { flex-direction: column; gap: 12px; align-items: flex-start; }
+    .flight-meta { grid-template-columns: 1fr 1fr; }
+    .stats-bar { grid-template-columns: 1fr; }
+    .tab-btn span.label { display: none; }
+    .airport-code { font-size: 1.1rem; }
+    .cal-day { font-size: 0.75rem; min-height: 32px; }
+    .toast-container { left: 12px; right: 12px; bottom: 12px; }
+    .toast { min-width: unset; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- Header -->
+  <header>
+    <div class="header-left">
+      <div class="logo-icon">✈</div>
+      <div class="logo-text">
+        <h1>MeuVoo</h1>
+        <p>Seus voos agendados, em um só lugar</p>
+      </div>
+    </div>
+    <div class="header-badge" id="emailBadge">📧 asoaresalves@gmail.com</div>
+  </header>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('calendar')">📅 <span class="label">Calendário</span></button>
+    <button class="tab-btn" onclick="switchTab('flights')">✈ <span class="label">Meus Voos</span></button>
+    <button class="tab-btn" onclick="switchTab('add')">➕ <span class="label">Adicionar</span></button>
+    <button class="tab-btn" onclick="switchTab('alerts')">🔔 <span class="label">Alertas</span></button>
+  </div>
+
+  <!-- ══ TAB: Calendar ══ -->
+  <div class="tab-panel active" id="tab-calendar">
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div class="stat-number" id="statTotal">0</div>
+        <div class="stat-label">Voos Agendados</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statUpcoming">0</div>
+        <div class="stat-label">Próximos 30 dias</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-number" id="statCountries">0</div>
+        <div class="stat-label">Destinos</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📅 Calendário de Voos</div>
+      <div class="cal-nav">
+        <button class="btn btn-ghost btn-sm" onclick="changeMonth(-1)">‹ Anterior</button>
+        <span class="cal-month" id="calMonthLabel"></span>
+        <button class="btn btn-ghost btn-sm" onclick="changeMonth(1)">Próximo ›</button>
+      </div>
+      <div class="cal-grid" id="calGrid"></div>
+      <div id="dayDetail"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">⏱ Próximos eventos</div>
+      <div id="upcomingTimeline"><div class="empty-state"><div class="empty-icon">🛫</div><p>Nenhum voo agendado ainda.<br>Adicione seu primeiro voo!</p></div></div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: Flights ══ -->
+  <div class="tab-panel" id="tab-flights">
+    <div class="card">
+      <div class="card-title">✈ Todos os Voos</div>
+      <div id="flightsList"><div class="empty-state"><div class="empty-icon">🗺</div><p>Sem voos cadastrados ainda.</p></div></div>
+    </div>
+  </div>
+
+  <!-- ══ TAB: Add ══ -->
+  <div class="tab-panel" id="tab-add">
+    <div class="card">
+      <div class="card-title" id="formTitle">➕ Novo Voo</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Número do Voo</label>
+          <input type="text" id="fNumber" placeholder="Ex: LA3047" />
+        </div>
+        <div class="form-group">
+          <label>Companhia Aérea</label>
+          <input type="text" id="fAirline" placeholder="Ex: LATAM" />
+        </div>
+
+        <div class="form-group">
+          <label>Aeroporto de Origem (código)</label>
+          <input type="text" id="fFromCode" placeholder="Ex: GIG" maxlength="3" style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label>Cidade de Origem</label>
+          <input type="text" id="fFromCity" placeholder="Ex: Rio de Janeiro" />
+        </div>
+        <div class="form-group full">
+          <label>Data e Hora de Partida</label>
+          <input type="datetime-local" id="fDeparture" />
+        </div>
+
+        <div class="form-group">
+          <label>Aeroporto de Destino (código)</label>
+          <input type="text" id="fToCode" placeholder="Ex: GRU" maxlength="3" style="text-transform:uppercase" />
+        </div>
+        <div class="form-group">
+          <label>Cidade de Destino</label>
+          <input type="text" id="fToCity" placeholder="Ex: São Paulo" />
+        </div>
+        <div class="form-group full">
+          <label>Data e Hora de Chegada</label>
+          <input type="datetime-local" id="fArrival" />
+        </div>
+
+        <div class="form-group full">
+          <label>Notas (opcional)</label>
+          <input type="text" id="fNotes" placeholder="Ex: Assento 14A, bagagem despachada" />
+        </div>
+      </div>
+
+      <div style="margin-top:18px; display:flex; gap:10px; flex-wrap:wrap;">
+        <button class="btn btn-primary" onclick="saveFlight()">💾 Salvar Voo</button>
+        <button class="btn btn-ghost" onclick="clearForm()">✕ Limpar</button>
+      </div>
+
+      <input type="hidden" id="fEditId" />
+    </div>
+
+    <div class="card">
+      <div class="card-title">📧 Configurações de Alerta</div>
+      <p style="font-size:0.82rem; color:var(--text-mid); margin-bottom:12px;">
+        Os lembretes de check-in serão enviados por e-mail no dia anterior a cada voo.
+      </p>
+      <div class="email-badge">✅ asoaresalves@gmail.com configurado</div>
+      <p style="font-size:0.72rem; color:var(--text-dim); margin-top:10px;">
+        ⚠️ Para envio real de e-mails, conecte um serviço como EmailJS ou o backend de sua preferência. O app já gera o conteúdo do e-mail automaticamente.
+      </p>
+    </div>
+  </div>
+
+  <!-- ══ TAB: Alerts ══ -->
+  <div class="tab-panel" id="tab-alerts">
+    <div class="card">
+      <div class="card-title">🔔 Central de Alertas & Check-in</div>
+      <div id="alertsList"><div class="empty-state"><div class="empty-icon">🔕</div><p>Nenhum alerta ativo.</p></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">📋 Checklist de Viagem</div>
+      <div id="checklist" style="display:flex; flex-direction:column; gap:8px;"></div>
+      <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;">
+        <input type="text" id="checklistInput" placeholder="Adicionar item..." style="flex:1; min-width:160px;" />
+        <button class="btn btn-ghost btn-sm" onclick="addChecklistItem()">+ Adicionar</button>
+      </div>
+    </div>
+  </div>
+
+</div><!-- .app -->
+
+<!-- Toast container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<script>
+// ═══════════════════════════════════════
+//  STATE
+// ═══════════════════════════════════════
+let flights = JSON.parse(localStorage.getItem('mvFlights') || '[]');
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let checklist = JSON.parse(localStorage.getItem('mvChecklist') || '["Passaporte / RG","Passagem impressa ou no celular","Malas preparadas","Check-in online feito","Cartão de embarque","Seguro viagem","Carregadores e eletrônicos","Medicamentos necessários"]');
+const EMAIL = 'asoaresalves@gmail.com';
+
+// ═══════════════════════════════════════
+//  TABS
+// ═══════════════════════════════════════
+function switchTab(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  if (id === 'calendar') { renderCalendar(); renderTimeline(); }
+  if (id === 'flights') renderFlights();
+  if (id === 'alerts') { renderAlerts(); renderChecklist(); }
+}
+
+// ═══════════════════════════════════════
+//  SAVE / DELETE
+// ═══════════════════════════════════════
+function saveFlight() {
+  const id = document.getElementById('fEditId').value;
+  const f = {
+    id: id || Date.now().toString(),
+    number: document.getElementById('fNumber').value.trim().toUpperCase(),
+    airline: document.getElementById('fAirline').value.trim(),
+    fromCode: document.getElementById('fFromCode').value.trim().toUpperCase(),
+    fromCity: document.getElementById('fFromCity').value.trim(),
+    departure: document.getElementById('fDeparture').value,
+    toCode: document.getElementById('fToCode').value.trim().toUpperCase(),
+    toCity: document.getElementById('fToCity').value.trim(),
+    arrival: document.getElementById('fArrival').value,
+    notes: document.getElementById('fNotes').value.trim(),
+    checkinSent: false
+  };
+
+  if (!f.fromCode || !f.toCode || !f.departure || !f.arrival) {
+    showToast('error', 'Campos obrigatórios', 'Preencha origem, destino e horários.');
+    return;
+  }
+  if (new Date(f.arrival) <= new Date(f.departure)) {
+    showToast('error', 'Horário inválido', 'A chegada deve ser após a partida.');
+    return;
+  }
+
+  if (id) {
+    flights = flights.map(x => x.id === id ? f : x);
+    showToast('success', 'Voo atualizado!', `${f.fromCode} → ${f.toCode} salvo com sucesso.`);
+  } else {
+    flights.push(f);
+    showToast('success', 'Voo adicionado!', `${f.fromCode} → ${f.toCode} registrado.`);
+  }
+  persist();
+  clearForm();
+  updateStats();
+}
+
+function editFlight(id) {
+  const f = flights.find(x => x.id === id);
+  if (!f) return;
+  document.getElementById('fEditId').value = f.id;
+  document.getElementById('fNumber').value = f.number;
+  document.getElementById('fAirline').value = f.airline;
+  document.getElementById('fFromCode').value = f.fromCode;
+  document.getElementById('fFromCity').value = f.fromCity;
+  document.getElementById('fDeparture').value = f.departure;
+  document.getElementById('fToCode').value = f.toCode;
+  document.getElementById('fToCity').value = f.toCity;
+  document.getElementById('fArrival').value = f.arrival;
+  document.getElementById('fNotes').value = f.notes;
+  document.getElementById('formTitle').textContent = '✏️ Editar Voo';
+  switchTabById('add');
+  showToast('info', 'Modo edição', 'Altere os dados e salve novamente.');
+}
+
+function deleteFlight(id) {
+  if (!confirm('Remover este voo?')) return;
+  flights = flights.filter(x => x.id !== id);
+  persist();
+  renderFlights();
+  updateStats();
+  showToast('info', 'Voo removido', 'O voo foi excluído da lista.');
+}
+
+function clearForm() {
+  ['fEditId','fNumber','fAirline','fFromCode','fFromCity','fDeparture','fToCode','fToCity','fArrival','fNotes'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('formTitle').textContent = '➕ Novo Voo';
+}
+
+function persist() {
+  localStorage.setItem('mvFlights', JSON.stringify(flights));
+}
+
+function switchTabById(id) {
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  document.querySelectorAll('.tab-btn')[id === 'calendar' ? 0 : id === 'flights' ? 1 : id === 'add' ? 2 : 3].classList.add('active');
+}
+
+// ═══════════════════════════════════════
+//  CALENDAR
+// ═══════════════════════════════════════
+const MONTHS_PT = ['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const DAYS_PT = ['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+
+function changeMonth(dir) {
+  calMonth += dir;
+  if (calMonth > 11) { calMonth = 0; calYear++; }
+  if (calMonth < 0) { calMonth = 11; calYear--; }
+  document.getElementById('dayDetail').innerHTML = '';
+  renderCalendar();
+}
+
+function flightDaysSet() {
+  const s = new Set();
+  flights.forEach(f => {
+    const d = f.departure ? f.departure.slice(0,10) : null;
+    const a = f.arrival ? f.arrival.slice(0,10) : null;
+    if (d) s.add(d);
+    if (a) s.add(a);
+  });
+  return s;
+}
+
+function renderCalendar() {
+  const label = document.getElementById('calMonthLabel');
+  label.textContent = `${MONTHS_PT[calMonth]} ${calYear}`;
+
+  const grid = document.getElementById('calGrid');
+  grid.innerHTML = DAYS_PT.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+
+  const flightDays = flightDaysSet();
+  const today = new Date();
+  const firstDay = new Date(calYear, calMonth, 1).getDay();
+  const daysInMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const daysInPrev = new Date(calYear, calMonth, 0).getDate();
+
+  // Previous month tail
+  for (let i = firstDay - 1; i >= 0; i--) {
+    grid.innerHTML += `<div class="cal-day other-month">${daysInPrev - i}</div>`;
+  }
+
+  for (let d = 1; d <= daysInMonth; d++) {
+    const dateStr = `${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const isToday = today.getFullYear() === calYear && today.getMonth() === calMonth && today.getDate() === d;
+    const hasFlight = flightDays.has(dateStr);
+    const cls = ['cal-day', isToday ? 'today' : '', hasFlight ? 'has-flight' : ''].filter(Boolean).join(' ');
+    grid.innerHTML += `<div class="${cls}" onclick="showDayDetail('${dateStr}')">${d}</div>`;
+  }
+
+  // Next month fill
+  const totalCells = firstDay + daysInMonth;
+  const remaining = (7 - (totalCells % 7)) % 7;
+  for (let i = 1; i <= remaining; i++) {
+    grid.innerHTML += `<div class="cal-day other-month">${i}</div>`;
+  }
+}
+
+function showDayDetail(dateStr) {
+  const detail = document.getElementById('dayDetail');
+  const dayFlights = flights.filter(f => f.departure?.slice(0,10) === dateStr || f.arrival?.slice(0,10) === dateStr);
+  if (!dayFlights.length) { detail.innerHTML = ''; return; }
+
+  const date = new Date(dateStr + 'T12:00:00');
+  const label = date.toLocaleDateString('pt-BR', { weekday:'long', day:'numeric', month:'long' });
+
+  let html = `<div class="day-detail"><div class="day-detail-title">📅 ${label}</div>`;
+  dayFlights.forEach(f => {
+    const dep = new Date(f.departure);
+    const arr = new Date(f.arrival);
+    const depTime = dep.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    const arrTime = arr.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+    const airportTime = new Date(dep.getTime() - 60*60*1000);
+    const airportTimeStr = airportTime.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit'});
+
+    html += `
+      <div class="flight-card" style="margin-bottom:10px;">
+        <div class="flight-number-badge">${f.number ? f.number + ' · ' : ''}${f.airline || ''}</div>
+        <div class="flight-route">
+          <span class="airport-code">${f.fromCode}</span>
+          <div class="route-line"><div class="route-dash"></div>✈<div class="route-dash"></div></div>
+          <span class="airport-code">${f.toCode}</span>
+        </div>
+        <div class="flight-meta">
+          <div class="meta-item"><span class="meta-label">Partida</span><span class="meta-value">${depTime}</span></div>
+          <div class="meta-item"><span class="meta-label">Chegada</span><span class="meta-value">${arrTime}</span></div>
+          <div class="meta-item"><span class="meta-label">🏃 No aeroporto</span><span class="meta-value alert">${airportTimeStr}</span></div>
+        </div>
+      </div>`;
+  });
+  html += '</div>';
+  detail.innerHTML = html;
+}
+
+// ═══════════════════════════════════════
+//  FLIGHTS LIST
+// ═══════════════════════════════════════
+function renderFlights() {
+  const container = document.getElementById('flightsList');
+  if (!flights.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🗺</div><p>Sem voos cadastrados ainda.</p></div>';
+    return;
+  }
+
+  const sorted = [...flights].sort((a,b) => new Date(a.departure) - new Date(b.departure));
+  container.innerHTML = sorted.map(f => {
+    const dep = new Date(f.departure);
+    const arr = new Date(f.arrival);
+    const now = new Date();
+    const isPast = arr < now;
+    const depStr = dep.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    const arrStr = arr.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'});
+    const airportTime = new Date(dep.getTime() - 60*60*1000);
+    const airportStr = airportTime.toLocaleString('pt-BR', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
+    const duration = Math.round((arr - dep) / 60000);
+    const hrs = Math.floor(duration / 60), mins = duration % 60;
+
+    return `
+    <div class="flight-card" style="${isPast ? 'opacity:0.55' : ''}">
+      <div class="flight-number-badge">${f.number ? f.number + ' · ' : ''}${f.airline || ''}${isPast ? ' · ✅ Concluído' : ''}</div>
+      <div class="flight-route">
+        <div>
+          <div class="airport-code">${f.fromCode}</div>
+          <div style="font-size:0.7rem;color:var(--text-dim)">${f.fromCity}</div>
+        </div>
+        <div class="route-line"><div class="route-dash"></div>✈<div class="route-dash"></div></div>
+        <div style="text-align:right">
+          <div class="airport-code">${f.toCode}</div>
+          <div style="font-size:0.7rem;color:var(--text-dim)">${f.toCity}</div>
+        </div>
+      </div>
+      <div class="flight-meta">
+        <div class="meta-item"><span class="meta-label">🛫 Partida</span><span class="meta-value">${depStr}</span></div>
+        <div class="meta-item"><span class="meta-label">🛬 Chegada</span><span class="meta-value">${arrStr}</span></div>
+        <div class="meta-item"><span class="meta-label">⏱ Duração</span><span class="meta-value">${hrs}h ${mins}min</span></div>
+        <div class="meta-item"><span class="meta-label">🏃 No aeroporto</span><span class="meta-value alert">${airportStr}</span></div>
+        ${f.notes ? `<div class="meta-item" style="grid-column:1/-1"><span class="meta-label">📝 Notas</span><span class="meta-value">${f.notes}</span></div>` : ''}
+      </div>
+      <div class="flight-actions">
+        <button class="btn btn-ghost btn-sm" onclick="editFlight('${f.id}')">✏️ Editar</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteFlight('${f.id}')">🗑 Remover</button>
+        <button class="btn btn-ghost btn-sm" onclick="previewEmail('${f.id}')">📧 Ver e-mail</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+//  TIMELINE
+// ═══════════════════════════════════════
+function renderTimeline() {
+  const container = document.getElementById('upcomingTimeline');
+  const now = new Date();
+  const cutoff = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+
+  const upcoming = flights
+    .filter(f => new Date(f.departure) >= now && new Date(f.departure) <= cutoff)
+    .sort((a,b) => new Date(a.departure) - new Date(b.departure))
+    .slice(0, 5);
+
+  if (!upcoming.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🛫</div><p>Nenhum voo nos próximos 30 dias.</p></div>';
+    return;
+  }
+
+  const items = [];
+  upcoming.forEach(f => {
+    const dep = new Date(f.departure);
+    const arr = new Date(f.arrival);
+    const airportTime = new Date(dep.getTime() - 60*60*1000);
+
+    items.push({ ts: airportTime, dot: 'airport', time: airportTime.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}), title: `🏃 Chegar ao aeroporto ${f.fromCode}`, sub: `Para o voo ${f.number || ''} ${f.fromCity} → ${f.toCity}` });
+    items.push({ ts: dep, dot: 'departure', time: dep.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}), title: `🛫 Embarque — ${f.fromCode} → ${f.toCode}`, sub: `${f.airline || ''} ${f.number || ''}` });
+    items.push({ ts: arr, dot: 'arrival', time: arr.toLocaleString('pt-BR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'}), title: `🛬 Chegada em ${f.toCity}`, sub: `Aeroporto ${f.toCode}` });
+  });
+
+  items.sort((a,b) => a.ts - b.ts);
+
+  container.innerHTML = `<div class="timeline">` + items.map((item, i) => `
+    <div class="timeline-item">
+      ${i < items.length - 1 ? '<div class="timeline-line"></div>' : ''}
+      <div class="timeline-dot ${item.dot}"></div>
+      <div class="timeline-content">
+        <div class="timeline-time">${item.time}</div>
+        <div class="timeline-title">${item.title}</div>
+        <div class="timeline-sub">${item.sub}</div>
+      </div>
+    </div>`).join('') + `</div>`;
+}
+
+// ═══════════════════════════════════════
+//  ALERTS
+// ═══════════════════════════════════════
+function renderAlerts() {
+  const container = document.getElementById('alertsList');
+  const now = new Date();
+
+  const alertFlights = flights
+    .filter(f => new Date(f.departure) > now)
+    .sort((a,b) => new Date(a.departure) - new Date(b.departure));
+
+  if (!alertFlights.length) {
+    container.innerHTML = '<div class="empty-state"><div class="empty-icon">🔕</div><p>Nenhum alerta ativo.</p></div>';
+    return;
+  }
+
+  container.innerHTML = alertFlights.map(f => {
+    const dep = new Date(f.departure);
+    const checkinDate = new Date(dep);
+    checkinDate.setDate(checkinDate.getDate() - 1);
+    const checkinStr = checkinDate.toLocaleDateString('pt-BR', {weekday:'long', day:'2-digit', month:'long'});
+    const daysUntil = Math.ceil((dep - now) / (1000*60*60*24));
+    const airportTime = new Date(dep.getTime() - 60*60*1000);
+    const airportStr = airportTime.toLocaleString('pt-BR', {weekday:'short', day:'2-digit', month:'short', hour:'2-digit', minute:'2-digit'});
+
+    return `
+    <div class="flight-card" style="margin-bottom:10px;">
+      <div class="flight-number-badge">⏰ Em ${daysUntil} dia${daysUntil !== 1 ? 's' : ''}</div>
+      <div class="flight-route">
+        <span class="airport-code">${f.fromCode}</span>
+        <div class="route-line"><div class="route-dash"></div>✈<div class="route-dash"></div></div>
+        <span class="airport-code">${f.toCode}</span>
+      </div>
+      <div class="flight-meta">
+        <div class="meta-item"><span class="meta-label">📧 Lembrete check-in</span><span class="meta-value green">${checkinStr}</span></div>
+        <div class="meta-item"><span class="meta-label">🏃 No aeroporto</span><span class="meta-value alert">${airportStr}</span></div>
+        <div class="meta-item"><span class="meta-label">📬 Email para</span><span class="meta-value">${EMAIL}</span></div>
+      </div>
+      <div class="flight-actions">
+        <button class="btn btn-ghost btn-sm" onclick="simulateSendEmail('${f.id}')">📨 Simular envio do lembrete</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════
+//  EMAIL
+// ═══════════════════════════════════════
+function buildEmailContent(f) {
+  const dep = new Date(f.departure);
+  const arr = new Date(f.arrival);
+  const airportTime = new Date(dep.getTime() - 60*60*1000);
+  const depStr = dep.toLocaleString('pt-BR', {weekday:'long', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  const arrStr = arr.toLocaleString('pt-BR', {weekday:'long', day:'2-digit', month:'long', year:'numeric', hour:'2-digit', minute:'2-digit'});
+  const airStr = airportTime.toLocaleString('pt-BR', {weekday:'long', day:'2-digit', month:'long', hour:'2-digit', minute:'2-digit'});
+
+  return {
+    subject: `✈ Lembrete: Faça o check-in do seu voo ${f.fromCode} → ${f.toCode} amanhã!`,
+    body: `Olá!
+
+Seu voo está chegando. Lembre-se de fazer o check-in online hoje!
+
+✈ VOO: ${f.number || 'N/A'} — ${f.airline || ''}
+🛫 PARTIDA: ${f.fromCity} (${f.fromCode}) — ${depStr}
+🛬 CHEGADA: ${f.toCity} (${f.toCode}) — ${arrStr}
+🏃 CHEGUE AO AEROPORTO: ${airStr}
+${f.notes ? `📝 NOTAS: ${f.notes}` : ''}
+
+Boa viagem! ✨
+— MeuVoo App`
+  };
+}
+
+function simulateSendEmail(id) {
+  const f = flights.find(x => x.id === id);
+  if (!f) return;
+  const email = buildEmailContent(f);
+  const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.body)}`;
+  window.open(mailto, '_blank');
+  showToast('success', 'E-mail preparado!', `Lembrete de check-in aberto para ${EMAIL}`);
+}
+
+function previewEmail(id) {
+  const f = flights.find(x => x.id === id);
+  if (!f) return;
+  const email = buildEmailContent(f);
+  const mailto = `mailto:${EMAIL}?subject=${encodeURIComponent(email.subject)}&body=${encodeURIComponent(email.body)}`;
+  window.open(mailto, '_blank');
+}
+
+// ═══════════════════════════════════════
+//  CHECKLIST
+// ═══════════════════════════════════════
+function renderChecklist() {
+  const container = document.getElementById('checklist');
+  container.innerHTML = checklist.map((item, i) => `
+    <div style="display:flex; align-items:center; gap:10px; background:var(--sky-mid); border:1px solid var(--sky-border); border-radius:8px; padding:10px 14px;">
+      <input type="checkbox" id="chk${i}" style="width:16px;height:16px;cursor:pointer;accent-color:var(--aurora-cyan);" />
+      <label for="chk${i}" style="flex:1;font-size:0.85rem;cursor:pointer;">${item}</label>
+      <button class="btn btn-danger btn-sm" onclick="removeChecklistItem(${i})" style="padding:4px 8px;">✕</button>
+    </div>`).join('');
+}
+
+function addChecklistItem() {
+  const input = document.getElementById('checklistInput');
+  const val = input.value.trim();
+  if (!val) return;
+  checklist.push(val);
+  localStorage.setItem('mvChecklist', JSON.stringify(checklist));
+  input.value = '';
+  renderChecklist();
+}
+
+function removeChecklistItem(i) {
+  checklist.splice(i, 1);
+  localStorage.setItem('mvChecklist', JSON.stringify(checklist));
+  renderChecklist();
+}
+
+// ═══════════════════════════════════════
+//  STATS
+// ═══════════════════════════════════════
+function updateStats() {
+  const now = new Date();
+  const cutoff = new Date(now.getTime() + 30 * 24 * 60 * 60 * 1000);
+  const upcoming = flights.filter(f => new Date(f.departure) >= now && new Date(f.departure) <= cutoff);
+  const destinations = new Set(flights.map(f => f.toCode));
+  document.getElementById('statTotal').textContent = flights.length;
+  document.getElementById('statUpcoming').textContent = upcoming.length;
+  document.getElementById('statCountries').textContent = destinations.size;
+}
+
+// ═══════════════════════════════════════
+//  TOAST
+// ═══════════════════════════════════════
+function showToast(type, title, msg) {
+  const icons = { success: '✅', error: '❌', info: 'ℹ️' };
+  const container = document.getElementById('toastContainer');
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.innerHTML = `<div class="toast-icon">${icons[type]}</div><div class="toast-text"><strong>${title}</strong>${msg}</div>`;
+  container.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.4s'; setTimeout(() => el.remove(), 400); }, 3500);
+}
+
+// ═══════════════════════════════════════
+//  AUTO CHECK-IN REMINDER (daily check)
+// ═══════════════════════════════════════
+function checkAutoReminders() {
+  const now = new Date();
+  const todayStr = now.toISOString().slice(0,10);
+  const sentKey = 'mvSentReminders_' + todayStr;
+  const alreadySent = JSON.parse(localStorage.getItem(sentKey) || '[]');
+
+  flights.forEach(f => {
+    if (alreadySent.includes(f.id)) return;
+    const dep = new Date(f.departure);
+    const dayBefore = new Date(dep);
+    dayBefore.setDate(dayBefore.getDate() - 1);
+    const dayBeforeStr = dayBefore.toISOString().slice(0,10);
+    if (dayBeforeStr === todayStr) {
+      // Show in-app alert
+      showToast('info', '⏰ Hora do Check-in!', `Faça check-in para ${f.fromCode}→${f.toCode} amanhã!`);
+      alreadySent.push(f.id);
+      localStorage.setItem(sentKey, JSON.stringify(alreadySent));
+      // Auto open mailto
+      setTimeout(() => simulateSendEmail(f.id), 1000);
+    }
+  });
+}
+
+// ═══════════════════════════════════════
+//  INIT
+// ═══════════════════════════════════════
+renderCalendar();
+renderTimeline();
+updateStats();
+renderChecklist();
+checkAutoReminders();
+
+// Check every hour
+setInterval(checkAutoReminders, 60 * 60 * 1000);
+</script>
+</body>
+</html>
